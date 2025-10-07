@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Viewer - Environment Report App</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1, h2 { color: #333; }
+        .auth-section {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        button { 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        input { 
+            padding: 8px; 
+            border: 1px solid #ddd; 
+            border-radius: 4px; 
+            margin: 5px;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 10px;
+        }
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 8px; 
+            text-align: left; 
+        }
+        th { background-color: #f2f2f2; }
+        .stats { 
+            display: flex; 
+            gap: 20px; 
+            margin: 10px 0;
+        }
+        .stat-card { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 4px; 
+            border-left: 4px solid #007bff;
+        }
+        .error { 
+            color: red; 
+            background: #ffe6e6; 
+            padding: 10px; 
+            border-radius: 4px; 
+            margin: 10px 0;
+        }
+        .success { 
+            color: green; 
+            background: #e6ffea; 
+            padding: 10px; 
+            border-radius: 4px; 
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🗄️ Database Viewer</h1>
+    
+    <div class="container">
+        <h2>Authentication</h2>
+        <div class="auth-section">
+            <input type="email" id="email" placeholder="Admin Email" value="">
+            <input type="password" id="password" placeholder="Password" value="">
+            <button onclick="login()">Login</button>
+            <button onclick="logout()" style="background:#6b7280">Logout</button>
+            <span id="loginStatus"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>📊 Database Statistics</h2>
+        <button onclick="loadStats()">Refresh Stats</button>
+        <div id="stats" class="stats"></div>
+    </div>
+
+    <div class="container">
+        <h2>📋 View Table Data</h2>
+        <select id="tableSelect">
+            <option value="users">Users</option>
+            <option value="reports">Reports</option>
+        </select>
+        <button onclick="loadTableData()">Load Data</button>
+        <button onclick="prevPage()" id="prevBtn" disabled>Previous Page</button>
+        <button onclick="nextPage()" id="nextBtn" disabled>Next Page</button>
+        <div id="error"></div>
+        <div id="tableData"></div>
+        <div id="pagination"></div>
+    </div>
+
+    <script>
+        let token = null;
+        let currentPage = 1;
+        let currentTable = 'users';
+        
+        function setToken(newToken) {
+            token = newToken || null;
+            window.token = token;
+            if (token) localStorage.setItem('dbviewer_token', token);
+            else localStorage.removeItem('dbviewer_token');
+        }
+
+        async function verifyToken(existingToken) {
+            try {
+                const res = await fetch('http://localhost:5000/api/auth/profile', {
+                    headers: { Authorization: `Bearer ${existingToken}` }
+                });
+                if (!res.ok) return false;
+                const data = await res.json();
+                return !!data?.user?.email;
+            } catch { return false; }
+        }
+
+        async function tryRestoreSession() {
+            const stored = localStorage.getItem('dbviewer_token');
+            if (!stored) return;
+            const ok = await verifyToken(stored);
+            if (ok) {
+                setToken(stored);
+                document.getElementById('loginStatus').innerHTML = '<span style="color: green;">✅ Session active</span>';
+            } else {
+                setToken(null);
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            if (!email || !password) {
+                document.getElementById('loginStatus').innerHTML = '<span style="color:red;">Enter email and password</span>';
+                return;
+            }
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/signin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    setToken(data.token);
+                    document.getElementById('loginStatus').innerHTML = `<span style="color: green;">✅ Logged in as ${email}</span>`;
+                    loadStats();
+                } else {
+                    document.getElementById('loginStatus').innerHTML = `<span style="color: red;">❌ Login failed: ${data.error||'Unknown'}</span>`;
+                }
+            } catch (error) {
+                document.getElementById('loginStatus').innerHTML = `<span style="color: red;">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        function logout() {
+            setToken(null);
+            document.getElementById('loginStatus').innerHTML = '<span>Logged out</span>';
+        }
+        
+        async function loadStats() {
+            if (!token) return;
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/db/stats', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const statsHtml = `
+                        <div class="stat-card">
+                            <h3>👥 Total Users</h3>
+                            <p>${data.totalUsers}</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>📝 Total Reports</h3>
+                            <p>${data.totalReports}</p>
+                        </div>
+                    `;
+                    
+                    document.getElementById('stats').innerHTML = statsHtml;
+                }
+            } catch (error) {
+                document.getElementById('error').innerHTML = 
+                    '<div class="error">Error loading stats: ' + error.message + '</div>';
+            }
+        }
+
+        // purgeDemo removed per request
+        
+        async function loadTableData() {
+            if (!token) {
+                document.getElementById('error').innerHTML = 
+                    '<div class="error">Please login first!</div>';
+                return;
+            }
+            
+            currentTable = document.getElementById('tableSelect').value;
+            currentPage = 1;
+            await fetchTableData();
+        }
+        
+        async function fetchTableData() {
+            if (!token) return;
+            
+            try {
+                const response = await fetch(`http://localhost:5000/api/db/table/${currentTable}?page=${currentPage}&limit=10`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayTableData(data.data);
+                    updatePagination(data.pagination);
+                } else {
+                    document.getElementById('error').innerHTML = 
+                        '<div class="error">Error: ' + data.error + '</div>';
+                }
+            } catch (error) {
+                document.getElementById('error').innerHTML = 
+                    '<div class="error">Error: ' + error.message + '</div>';
+            }
+        }
+        
+        function displayTableData(data) {
+            if (data.length === 0) {
+                document.getElementById('tableData').innerHTML = '<p>No data found</p>';
+                return;
+            }
+            
+            const headers = Object.keys(data[0]);
+            const headerRow = headers.map(h => `<th>${h}</th>`).join('');
+            
+            const dataRows = data.map(row => 
+                `<tr>${headers.map(header => 
+                    `<td>${formatCellValue(row[header])}</td>`
+                ).join('')}</tr>`
+            ).join('');
+            
+            document.getElementById('tableData').innerHTML = `
+                <table>
+                    <thead><tr>${headerRow}</tr></thead>
+                    <tbody>${dataRows}</tbody>
+                </table>
+            `;
+        }
+        
+        function formatCellValue(value) {
+            if (value === null) return '<em>null</em>';
+            if (value === true) return 'true';
+            if (value === false) return 'false';
+            if (typeof value === 'string' && value.length > 50) {
+                return value.substring(0, 47) + '...';
+            }
+            return value;
+        }
+        
+        function updatePagination(pagination) {
+            const { currentPage: apiPage, totalPages } = pagination;
+            currentPage = apiPage || currentPage || 1;
+
+            const hasPrevPage = currentPage > 1;
+            const hasNextPage = totalPages && currentPage < totalPages;
+
+            document.getElementById('prevBtn').disabled = !hasPrevPage;
+            document.getElementById('nextBtn').disabled = !hasNextPage;
+
+            document.getElementById('pagination').innerHTML = 
+                `<p>Page ${currentPage} of ${totalPages || 1}</p>`;
+        }
+
+        function nextPage() {
+            const totalText = document.getElementById('pagination').innerText || '';
+            const match = totalText.match(/Page\s+(\d+)\s+of\s+(\d+)/i);
+            const totalPages = match ? parseInt(match[2]) : undefined;
+            if (!totalPages || currentPage < totalPages) {
+                currentPage++;
+                fetchTableData();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                fetchTableData();
+            }
+        }
+        
+        // Try to restore prior session on load (no auto-login with default creds)
+        window.onload = () => { tryRestoreSession(); };
+    </script>
+</body>
+</html>

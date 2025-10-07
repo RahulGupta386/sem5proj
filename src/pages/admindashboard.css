@@ -1,0 +1,332 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f4f6f9;
+  color: #333;
+  width: 100%;
+  min-width: 100vw;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.admindashboard {
+  width: 100%;
+  min-width: 100vw;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Dashboard Cards */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+  width: 100%;
+}
+
+.dashboard-item {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: transform 0.2s;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.dashboard-item:hover {
+  transform: translateY(-5px);
+}
+
+.dashboard-item i {
+  font-size: 40px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.dashboard-item h2 {
+  margin: 10px 0;
+  font-size: 28px;
+  color: #222;
+}
+
+.dashboard-item p {
+  margin: 5px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+th, td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background: #6c63ff;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+tr:hover {
+  background: #f1f1f1;
+}
+
+/* Buttons */
+button {
+  background: #6c63ff;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  margin: 2px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+button:hover {
+  background: #574bdb;
+}
+
+.btn-approve { 
+  background: #28a745; 
+}
+
+.btn-approve:hover { 
+  background: #218838; 
+}
+
+.btn-reject { 
+  background: #dc3545; 
+}
+
+.btn-reject:hover { 
+  background: #c82333; 
+}
+
+.btn-view { 
+  background: #17a2b8; 
+}
+
+.btn-view:hover { 
+  background: #138496; 
+}
+
+/* Additional styles for better visibility */
+.admindashboard h1 {
+  color: #333;
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+}
+
+.admindashboard h2 {
+  color: #444;
+  font-size: 1.8rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Ensure proper spacing and visibility */
+.admindashboard > * {
+  margin-bottom: 1rem;
+}
+
+/* Make sure the dashboard items are properly spaced */
+.dashboard-item {
+  margin-bottom: 0;
+}
+
+/* Ensure table is visible */
+table {
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+}
+
+/* Table Toggle Buttons */
+.table-toggle {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.toggle-btn {
+  background: #f8f9fa;
+  color: #495057;
+  border: 2px solid #dee2e6;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle-btn:hover {
+  background: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.toggle-btn.active {
+  background: #6c63ff;
+  color: white;
+  border-color: #6c63ff;
+}
+
+.toggle-btn.active:hover {
+  background: #574bdb;
+  border-color: #574bdb;
+}
+
+/* Status Indicators */
+.status-pending {
+  background: #fff3cd;
+  color: #856404;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-approved {
+  background: #d1ecf1;
+  color: #0c5460;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-in-progress {
+  background: #d4edda;
+  color: #155724;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-resolved {
+  background: #d1e7dd;
+  color: #0f5132;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Additional Button Styles */
+.btn-progress {
+  background: #17a2b8;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  margin: 2px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.btn-progress:hover {
+  background: #138496;
+}
+
+.btn-resolve {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  margin: 2px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.btn-resolve:hover {
+  background: #218838;
+}
+
+/* Actions Column Styling */
+td:last-child {
+  white-space: nowrap;
+  min-width: 300px;
+}
+
+td:last-child button,
+td:last-child select {
+  margin: 2px;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+/* Status Select Dropdown */
+.status-select {
+  background: white;
+  color: #333;
+  border: 1px solid #ddd;
+  padding: 6px 12px;
+  margin: 2px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  min-width: 120px;
+}
+
+.status-select:hover {
+  border-color: #6c63ff;
+}
+
+.status-select:focus {
+  outline: none;
+  border-color: #6c63ff;
+  box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.2);
+}
+
+/* Remove Button */
+.btn-remove {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  margin: 2px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.btn-remove:hover {
+  background: #c82333;
+}
